@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora Universal de Notas Universitarias</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Tipografía tabular para números estables al deslizar */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Deslizadores suaves y responsivos */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 0.45rem;
+      border-radius: 9999px;
+      background: #e2e8f0;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -6px;
+      background-color: #ffffff;
+      border: 3px solid #4f46e5;
+      height: 1.2rem;
+      width: 1.2rem;
+      border-radius: 9999px;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.22);
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.14);
+    }
+
+    input[type="range"]:focus::-webkit-slider-thumb {
+      outline: 3px solid rgba(79, 70, 229, 0.25);
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 0.45rem;
+      border-radius: 9999px;
+      background: #e2e8f0;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      background-color: #ffffff;
+      border: 3px solid #4f46e5;
+      height: 1.2rem;
+      width: 1.2rem;
+      border-radius: 9999px;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.22);
+      transition: transform 0.12s ease;
+    }
+
+    /* Variación de color para slider de laboratorio */
+    input[type="range"].slider-emerald::-webkit-slider-thumb {
+      border-color: #059669;
+    }
+    input[type="range"].slider-emerald::-moz-range-thumb {
+      border-color: #059669;
+    }
+
+    /* Ocultar flechas nativas en inputs numéricos */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen py-6 px-3 sm:px-6 lg:px-8">
+  <div class="max-w-7xl mx-auto space-y-6">
+    <!-- Encabezado Superior -->
+    <header class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold tracking-wide uppercase mb-2">
+          <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+          Escala Chilena 1,0 – 7,0 • Totalmente Editable
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          Calculadora Universal de Promedio y Eximición
+        </h1>
+        <p class="text-sm text-slate-500 mt-1">
+          Personaliza nombres, ponderaciones, metas y activa o desactiva el componente de Laboratorio para cualquier asignatura.
+        </p>
+      </div>
+
+      <!-- Acciones Rápidas -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button
+          type="button"
+          id="btn-open-exam"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs sm:text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition active:scale-95"
+          title="Abre una ventana para calcular la nota final con el examen (NP 70% + Examen 30%)"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14"></path>
+            <path d="M2 21h20"></path>
+            <path d="M8 7h8"></path>
+            <path d="M8 11h8"></path>
+            <path d="M8 15h4"></path>
+          </svg>
+          Calcular nota de examen
+        </button>
+        <button
+          type="button"
+          id="btn-reset-defaults"
+          class="px-3.5 py-2.5 text-xs sm:text-sm font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition active:scale-95"
+          title="Restaura la configuración inicial de evaluaciones, pesos y notas"
+        >
+          Restablecer valores
+        </button>
+      </div>
+    </header>
+
+    <!-- Layout Principal: 12 Columnas -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- COLUMNA IZQUIERDA (7 cols): Configuración de Metas, Laboratorio y Evaluaciones de Cátedra -->
+      <div class="lg:col-span-7 space-y-6">
+        <!-- 1. Tarjeta de Metas del Ramo y Interruptor de Laboratorio -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Reglas del Ramo y Metas</h2>
+              <p class="text-xs text-slate-500">Define las notas corte para aprobar y eximirte del examen</p>
+            </div>
+
+            <!-- Inputs de Nota Aprobación y Nota Eximición -->
+            <div class="flex items-center gap-3">
+              <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex items-center gap-2">
+                <label for="input-pass-grade" class="text-xs font-semibold text-slate-600">Aprobación:</label>
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  id="input-pass-grade"
+                  value="4,0"
+                  class="w-12 text-center font-bold text-sm tabular-nums bg-white border border-slate-300 rounded-lg py-1 text-slate-800 focus:outline-none focus:border-indigo-500"
+                />
+              </div>
+              <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl px-3 py-2 flex items-center gap-2">
+                <label for="input-exempt-grade" class="text-xs font-semibold text-indigo-800">Eximición:</label>
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  id="input-exempt-grade"
+                  value="5,0"
+                  class="w-12 text-center font-bold text-sm tabular-nums bg-white border border-indigo-300 rounded-lg py-1 text-indigo-800 focus:outline-none focus:border-indigo-600"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Interruptor (Toggle Switch) para Habilitar / Deshabilitar Laboratorio -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="flex items-start gap-3">
+              <div class="p-2 rounded-xl bg-emerald-100 text-emerald-700 shrink-0 mt-0.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M9 3h6"></path>
+                  <path d="M10 9h4"></path>
+                  <path d="M10 3v6l-4 11a1 1 0 0 0 .9 1.4h10.2a1 1 0 0 0 .9-1.4L14 9V3"></path>
+                </svg>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-slate-900 text-sm sm:text-base">Incluir Laboratorio</span>
+                  <span id="lab-status-pill" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                    Habilitado
+                  </span>
+                </div>
+                <p id="lab-toggle-subtitle" class="text-xs text-slate-500 mt-0.5">
+                  El promedio final se reparte entre Cátedra (70%) y Laboratorio (30%).
+                </p>
+              </div>
+            </div>
+
+            <!-- Toggle Switch accesible -->
+            <button
+              type="button"
+              role="switch"
+              aria-checked="true"
+              id="toggle-lab"
+              class="relative inline-flex h-7 w-13 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-emerald-600 transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 self-end sm:self-center"
+              style="width: 3.25rem;"
+            >
+              <span class="sr-only">Habilitar o deshabilitar nota de laboratorio</span>
+              <span
+                id="toggle-lab-knob"
+                class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-6"
+              ></span>
+            </button>
+          </div>
+
+          <!-- Panel de Configuración de Laboratorio (Se atenúa/colapsa cuando está deshabilitado) -->
+          <div id="lab-section-wrapper" class="transition-all duration-300">
+            <!-- Estado Activo -->
+            <div id="lab-active-panel" class="p-4 sm:p-5 rounded-xl bg-emerald-50/50 border border-emerald-200 space-y-4">
+              <!-- Reparto Cátedra vs Laboratorio -->
+              <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-emerald-200/70">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-900">Ponderación Global</span>
+                <div class="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm">
+                  <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
+                    <span class="text-slate-600 font-medium">Cátedra:</span>
+                    <input
+                      type="number"
+                      id="input-catedra-weight"
+                      min="0"
+                      max="100"
+                      step="1"
+                      value="70"
+                      class="w-12 text-center font-bold tabular-nums text-indigo-700 border-b border-slate-300 focus:border-indigo-600 focus:outline-none"
+                    />
+                    <span class="font-semibold text-slate-500">%</span>
+                  </div>
+                  <span class="text-slate-400 font-bold">+</span>
+                  <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-emerald-300">
+                    <span class="text-slate-600 font-medium">Laboratorio:</span>
+                    <input
+                      type="number"
+                      id="input-lab-weight"
+                      min="0"
+                      max="100"
+                      step="1"
+                      value="30"
+                      class="w-12 text-center font-bold tabular-nums text-emerald-700 border-b border-emerald-300 focus:border-emerald-600 focus:outline-none"
+                    />
+                    <span class="font-semibold text-slate-500">%</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Deslizador y campo numérico de Nota Laboratorio -->
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <div>
+                    <label for="slider-lab" class="font-bold text-slate-900 text-sm sm:text-base">
+                      Nota Final de Laboratorio
+                    </label>
+                    <p class="text-xs text-slate-500">
+                      Aporte directo a nota final: <strong id="lab-pts-badge" class="text-emerald-700 tabular-nums">+1,20 pts</strong>
+                    </p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <input
+                      type="text"
+                      inputmode="decimal"
+                      id="input-lab-grade"
+                      value="4,0"
+                      aria-label="Nota de Laboratorio"
+                      class="w-16 text-center font-extrabold text-base sm:text-lg tabular-nums py-1.5 px-2 rounded-xl border-2 border-emerald-300 bg-white text-emerald-700 focus:outline-none focus:border-emerald-600"
+                    />
+                  </div>
+                </div>
+                <input
+                  type="range"
+                  id="slider-lab"
+                  min="1.0"
+                  max="7.0"
+                  step="0.1"
+                  value="4.0"
+                  class="w-full slider-emerald"
+                />
+                <div class="flex justify-between text-[11px] text-slate-400 font-medium mt-1 tabular-nums">
+                  <span>1,0</span>
+                  <span>4,0</span>
+                  <span>5,0</span>
+                  <span>7,0</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Estado Deshabilitado (Colapsado y atenuado) -->
+            <div id="lab-disabled-banner" class="hidden p-3.5 rounded-xl bg-slate-100/80 border border-dashed border-slate-300 text-center">
+              <p class="text-xs sm:text-sm text-slate-500 font-medium">
+                Laboratorio deshabilitado — <strong class="text-slate-700">Cátedra representa el 100%</strong> de la nota final del ramo.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Tarjeta de Evaluaciones de Cátedra (Dinámica y completamente editable) -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">Evaluaciones de Cátedra</h2>
+                <span id="catedra-global-share-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-lg bg-indigo-50 text-indigo-700">
+                  Vale 70% del total
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Edita el nombre, porcentaje (%) y nota de cada evaluación, o agrega nuevas filas.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              id="btn-add-eval"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition active:scale-95"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              Agregar evaluación
+            </button>
+          </div>
+
+          <!-- Validador Inteligente de Ponderaciones de Cátedra -->
+          <div id="weight-validator-box" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3 transition-colors">
+            <div class="flex items-center gap-2.5">
+              <span id="weight-validator-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+              <p id="weight-validator-text" class="text-xs sm:text-sm font-medium text-slate-700 tabular-nums">
+                Suma de ponderaciones de cátedra: <strong class="text-emerald-700">100,0%</strong> (Correcto)
+              </p>
+            </div>
+            <button
+              type="button"
+              id="btn-normalize-weights"
+              class="hidden px-3 py-1.5 text-xs font-bold rounded-lg bg-amber-600 hover:bg-amber-700 text-white shadow-sm transition active:scale-95"
+            >
+              Normalizar al 100%
+            </button>
+          </div>
+
+          <!-- Contenedor Dinámico de Filas de Evaluaciones -->
+          <div id="evaluations-list" class="space-y-3.5"></div>
+        </section>
+      </div>
+
+      <!-- COLUMNA DERECHA (5 cols): Panel Sticky de Resultados, Nota Objetivo y Desglose -->
+      <div class="lg:col-span-5 space-y-6 lg:sticky lg:top-6">
+        <!-- 1. Tarjeta Principal de Resultado Final -->
+        <section id="result-card" class="bg-white rounded-2xl shadow-md border-2 border-amber-300 p-6 transition-colors duration-300">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Promedio Final Ponderado</span>
+            <span id="status-badge" class="px-3 py-1 rounded-full text-xs font-extrabold tracking-wide bg-amber-100 text-amber-800">
+              VA A EXAMEN
+            </span>
+          </div>
+
+          <!-- Número grande + Nota redondeada -->
+          <div class="flex items-baseline justify-between gap-4 my-2">
+            <div>
+              <div id="final-grade-exact" class="text-5xl sm:text-6xl font-extrabold tracking-tight text-slate-900 tabular-nums">
+                4,00
+              </div>
+              <p class="text-xs text-slate-500 mt-1">
+                Promedio exacto calculado
+              </p>
+            </div>
+            <div class="text-right bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200/80">
+              <span class="text-[11px] font-semibold uppercase text-slate-400 block">Redondeo (1 dec.)</span>
+              <span id="final-grade-rounded" class="text-2xl font-extrabold text-slate-800 tabular-nums">4,0</span>
+            </div>
+          </div>
+
+          <!-- Barra de Progreso Visual hacia Eximición -->
+          <div class="mt-5">
+            <div class="flex justify-between text-xs font-semibold mb-1.5 tabular-nums">
+              <span class="text-slate-600">Escala 1,0 a 7,0</span>
+              <span id="diff-to-exempt" class="text-amber-700">Faltan 1,00 pts para eximirte</span>
+            </div>
+            <div class="relative w-full h-4 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+              <div
+                id="progress-bar-fill"
+                class="h-full rounded-full transition-all duration-300 bg-amber-500"
+                style="width: 50%;"
+              ></div>
+              <!-- Marca dinámica de Aprobación -->
+              <div
+                id="marker-pass"
+                class="absolute top-0 bottom-0 w-0.5 bg-slate-500/80"
+                style="left: 50%;"
+                title="Nota de Aprobación"
+              ></div>
+              <!-- Marca dinámica de Eximición -->
+              <div
+                id="marker-exempt"
+                class="absolute top-0 bottom-0 w-0.5 bg-slate-900"
+                style="left: 66.67%;"
+                title="Meta de Eximición"
+              ></div>
+            </div>
+            <div class="flex justify-between text-[11px] font-semibold text-slate-400 mt-1.5 tabular-nums">
+              <span>1,0</span>
+              <span id="label-marker-pass">Aprob: 4,0</span>
+              <span id="label-marker-exempt" class="text-slate-700 font-bold">Exim: 5,0</span>
+              <span>7,0</span>
+            </div>
+          </div>
+
+          <!-- Resumen rápido Cátedra vs Laboratorio -->
+          <div class="grid grid-cols-2 gap-3 mt-6 pt-5 border-t border-slate-100">
+            <div class="p-3 rounded-xl bg-indigo-50/60 border border-indigo-100">
+              <span class="text-[11px] font-semibold uppercase text-indigo-900/70 block">Promedio Cátedra</span>
+              <div class="flex items-baseline justify-between mt-1 tabular-nums">
+                <span id="summary-catedra-avg" class="text-xl font-extrabold text-indigo-950">4,00</span>
+                <span id="summary-catedra-pts" class="text-xs font-bold text-indigo-700">2,80 pts</span>
+              </div>
+            </div>
+            <div id="summary-lab-card" class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-100">
+              <span class="text-[11px] font-semibold uppercase text-emerald-900/70 block">Nota Laboratorio</span>
+              <div class="flex items-baseline justify-between mt-1 tabular-nums">
+                <span id="summary-lab-avg" class="text-xl font-extrabold text-emerald-950">4,00</span>
+                <span id="summary-lab-pts" class="text-xs font-bold text-emerald-700">1,20 pts</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Calculadora de Nota Objetivo ("¿Qué nota necesito?") -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 space-y-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <span class="p-1.5 rounded-lg bg-indigo-100 text-indigo-700">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <circle cx="12" cy="12" r="6"></circle>
+                  <circle cx="12" cy="12" r="2"></circle>
+                </svg>
+              </span>
+              ¿Qué nota necesito?
+            </h3>
+            <p class="text-xs text-slate-500 mt-1">
+              Elige una evaluación pendiente y calcula la nota exacta requerida para cumplir tu meta.
+            </p>
+          </div>
+
+          <!-- Selectores de Evaluación Objetivo y Meta -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="select-target-eval" class="block text-xs font-semibold text-slate-600 mb-1">
+                Evaluación objetivo
+              </label>
+              <select
+                id="select-target-eval"
+                class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none"
+              ></select>
+            </div>
+            <div>
+              <label for="select-target-goal" class="block text-xs font-semibold text-slate-600 mb-1">
+                Meta a alcanzar
+              </label>
+              <select
+                id="select-target-goal"
+                class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none"
+              >
+                <option value="exempt">Eximición (5,0)</option>
+                <option value="pass">Aprobación (4,0)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Caja de resultado de Nota Objetivo -->
+          <div id="target-result-box" class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 space-y-3">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <span class="text-xs font-semibold text-indigo-900/70 block" id="target-result-subtitle">
+                  Nota exacta necesaria en Nota 3:
+                </span>
+                <span id="target-result-value" class="text-2xl sm:text-3xl font-extrabold text-indigo-700 tabular-nums">
+                  6,04
+                </span>
+              </div>
+              <button
+                type="button"
+                id="btn-apply-target"
+                class="px-3.5 py-2 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition active:scale-95 shrink-0"
+              >
+                Aplicar al deslizador
+              </button>
+            </div>
+            <p id="target-result-hint" class="text-xs text-slate-600 leading-relaxed">
+              Manteniendo todas tus demás notas y ponderaciones actuales.
+            </p>
+          </div>
+        </section>
+
+        <!-- 3. Desglose de Puntos Aportados por Cada Evaluación -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold text-slate-900">Desglose de Puntos Aportados</h3>
+            <span class="text-xs font-medium text-slate-400">Sobre 7,00 pts máx.</span>
+          </div>
+          <div id="breakdown-list" class="space-y-3 text-xs sm:text-sm"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- Ventana Aparte: Calculadora de Nota de Examen (NP 70% + Ex. 30%) -->
+  <!-- ============================================================ -->
+  <div
+    id="exam-modal"
+    class="hidden fixed inset-0 z-50 overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="exam-modal-title"
+  >
+    <!-- Fondo oscuro -->
+    <div id="exam-modal-backdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm"></div>
+
+    <div class="relative z-10 flex min-h-full items-start sm:items-center justify-center p-3 sm:p-6">
+      <div class="w-full max-w-xl max-h-[calc(100vh-1.5rem)] overflow-y-auto bg-white rounded-2xl shadow-2xl border border-slate-200">
+        <!-- Encabezado de la ventana -->
+        <div class="flex items-start justify-between gap-4 p-5 sm:p-6 border-b border-slate-100 bg-gradient-to-r from-indigo-50 via-white to-white">
+          <div class="flex items-start gap-3">
+            <span class="p-2.5 rounded-xl bg-indigo-100 text-indigo-700 shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+                <line x1="8" y1="6" x2="16" y2="6"></line>
+                <line x1="8" y1="10" x2="10" y2="10"></line>
+                <line x1="14" y1="10" x2="16" y2="10"></line>
+                <line x1="8" y1="14" x2="10" y2="14"></line>
+                <line x1="14" y1="14" x2="16" y2="14"></line>
+                <line x1="8" y1="18" x2="16" y2="18"></line>
+              </svg>
+            </span>
+            <div>
+              <h2 id="exam-modal-title" class="text-base sm:text-lg font-bold text-slate-900">
+                Calculadora de Nota de Examen
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Nota final del ramo = NP (70%) + Nota del examen (30%)
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            id="btn-close-exam"
+            aria-label="Cerrar calculadora de examen"
+            class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition shrink-0"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="p-5 sm:p-6 space-y-4">
+          <!-- Fórmula -->
+          <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs sm:text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 tabular-nums">
+            <span class="text-indigo-700">NP × 70%</span>
+            <span class="text-slate-400 font-semibold">+</span>
+            <span class="text-emerald-700">Examen × 30%</span>
+            <span class="text-slate-400 font-semibold">=</span>
+            <span class="text-slate-900">Nota final</span>
+          </div>
+
+          <!-- Promedio NP (70%) -->
+          <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-100 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <label for="exam-np-input" class="font-bold text-sm text-indigo-950">
+                  Promedio final ponderado (NP)
+                </label>
+                <p class="text-xs text-slate-500">
+                  Aporte al ramo: <strong id="exam-np-pts" class="text-indigo-700 tabular-nums">+3,49 pts</strong>
+                </p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">70%</span>
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  id="exam-np-input"
+                  value="4,00"
+                  aria-label="Promedio final ponderado NP"
+                  class="w-20 text-center font-extrabold text-lg tabular-nums py-1.5 px-2 rounded-xl border-2 border-indigo-300 bg-white text-indigo-700 focus:outline-none focus:border-indigo-600"
+                />
+              </div>
+            </div>
+            <button
+              type="button"
+              id="btn-use-current-np"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition active:scale-95"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+              Usar mi promedio actual
+            </button>
+            <p id="exam-np-link-note" class="text-[11px] text-indigo-900/60">
+              Se actualiza automáticamente con el promedio de la calculadora principal.
+            </p>
+          </div>
+
+          <!-- Nota del Examen (30%) -->
+          <div class="p-4 rounded-xl bg-emerald-50/50 border border-emerald-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <label for="exam-grade-input" class="font-bold text-sm text-emerald-950">
+                  Nota del examen
+                </label>
+                <p class="text-xs text-slate-500">
+                  Aporte al ramo: <strong id="exam-grade-pts" class="text-emerald-700 tabular-nums">+1,20 pts</strong>
+                </p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">30%</span>
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  id="exam-grade-input"
+                  value="4,0"
+                  aria-label="Nota del examen"
+                  class="w-20 text-center font-extrabold text-lg tabular-nums py-1.5 px-2 rounded-xl border-2 border-emerald-300 bg-white text-emerald-700 focus:outline-none focus:border-emerald-600"
+                />
+              </div>
+            </div>
+            <input
+              type="range"
+              id="slider-exam"
+              min="1.0"
+              max="7.0"
+              step="0.1"
+              value="4.0"
+              aria-label="Deslizador nota del examen"
+              class="w-full slider-emerald"
+            />
+            <div class="flex justify-between text-[11px] text-slate-400 font-medium tabular-nums">
+              <span>1,0</span>
+              <span>4,0</span>
+              <span>5,0</span>
+              <span>7,0</span>
+            </div>
+          </div>
+
+          <!-- Resultado: Nota Final del Ramo -->
+          <div id="exam-result-card" class="p-4 rounded-xl bg-amber-50 border border-amber-300 space-y-3 transition-colors">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Nota final del ramo</span>
+              <span id="exam-status-badge" class="px-3 py-1 rounded-full text-xs font-extrabold tracking-wide bg-amber-100 text-amber-800">
+                APROBADO
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between gap-3">
+              <div>
+                <span id="exam-final-exact" class="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 tabular-nums">
+                  4,00
+                </span>
+                <p class="text-[11px] text-slate-500 mt-1">Cálculo exacto</p>
+              </div>
+              <div class="text-right bg-white/80 px-3.5 py-2.5 rounded-xl border border-white">
+                <span class="text-[11px] font-semibold uppercase text-slate-400 block">Redondeo (1 dec.)</span>
+                <span id="exam-final-rounded" class="text-2xl font-extrabold text-slate-800 tabular-nums">4,0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Nota necesaria en el examen según metas -->
+          <div class="pt-4 border-t border-slate-100 space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">¿Qué nota necesito en el examen?</h3>
+            <div class="p-3 rounded-xl bg-white border border-slate-200">
+              <span id="exam-need-pass-label" class="text-[11px] font-semibold text-slate-500 block">
+                Para aprobar (4,0)
+              </span>
+              <span id="exam-need-pass" class="text-lg font-extrabold text-slate-900 tabular-nums">3,9</span>
+            </div>
+            <p id="exam-goal-hint" class="text-[11px] text-slate-500 leading-relaxed">
+              La nota final se redondea a 1 decimal: para aprobar solo necesitas 4,0 (basta con 3,95 exacto). Si la nota necesaria supera 7,0, la meta no es alcanzable.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lógica Principal de la Calculadora -->
+  <script>
+    (function () {
+      // Estado inicial por defecto (basado en estructura estándar con 3 pruebas + talleres + lab)
+      const getDefaultState = () => ({
+        passGrade: 4.0,
+        exemptGrade: 5.0,
+        labEnabled: true,
+        catedraWeight: 70,
+        labWeight: 30,
+        labGrade: 4.0,
+        targetEvalId: 'eval-3',
+        targetGoalType: 'exempt', // 'exempt' | 'pass'
+        evaluations: [
+          { id: 'eval-1', name: 'Nota 1 (Solemne 1)', weight: 25, grade: 4.0 },
+          { id: 'eval-2', name: 'Nota 2 (Solemne 2)', weight: 30, grade: 4.0 },
+          { id: 'eval-3', name: 'Nota 3 (Solemne 3)', weight: 30, grade: 4.0 },
+          { id: 'eval-4', name: 'Talleres / Controles', weight: 15, grade: 4.0 },
+        ],
+      });
+
+      let state = getDefaultState();
+      let nextEvalCounter = 5;
+
+      // Calculadora de Nota de Examen (NP 70% + Examen 30%)
+      const NP_WEIGHT = 0.7;
+      const EXAM_WEIGHT = 0.3;
+      let lastFinalGrade = 4.99;
+      let examNPLinked = true;
+
+      // Utilidades numéricas y de formato chileno
+      function formatCL(num, decimals = 2) {
+        return num.toFixed(decimals).replace('.', ',');
+      }
+
+      // Redondeo a 2 decimales con margen para errores de coma flotante
+      function roundTo2(num) {
+        return Math.round(num * 100 + 1e-9) / 100;
+      }
+
+      function clampGrade(val) {
+        if (isNaN(val)) return 1.0;
+        return Math.min(7.0, Math.max(1.0, val));
+      }
+
+      function parseGrade(str, fallback = 4.0) {
+        if (typeof str !== 'string') return fallback;
+        const parsed = parseFloat(str.trim().replace(',', '.'));
+        if (isNaN(parsed)) return fallback;
+        return clampGrade(parsed);
+      }
+
+      function parseWeight(str, fallback = 0) {
+        const parsed = parseFloat(String(str).trim().replace(',', '.'));
+        if (isNaN(parsed)) return fallback;
+        return Math.min(100, Math.max(0, parsed));
+      }
+
+      // Referencias DOM
+      const dom = {
+        btnResetDefaults: document.getElementById('btn-reset-defaults'),
+        inputPassGrade: document.getElementById('input-pass-grade'),
+        inputExemptGrade: document.getElementById('input-exempt-grade'),
+
+        toggleLab: document.getElementById('toggle-lab'),
+        toggleLabKnob: document.getElementById('toggle-lab-knob'),
+        labStatusPill: document.getElementById('lab-status-pill'),
+        labToggleSubtitle: document.getElementById('lab-toggle-subtitle'),
+        labActivePanel: document.getElementById('lab-active-panel'),
+        labDisabledBanner: document.getElementById('lab-disabled-banner'),
+
+        inputCatedraWeight: document.getElementById('input-catedra-weight'),
+        inputLabWeight: document.getElementById('input-lab-weight'),
+        sliderLab: document.getElementById('slider-lab'),
+        inputLabGrade: document.getElementById('input-lab-grade'),
+        labPtsBadge: document.getElementById('lab-pts-badge'),
+
+        catedraGlobalShareBadge: document.getElementById('catedra-global-share-badge'),
+        btnAddEval: document.getElementById('btn-add-eval'),
+        weightValidatorBox: document.getElementById('weight-validator-box'),
+        weightValidatorDot: document.getElementById('weight-validator-dot'),
+        weightValidatorText: document.getElementById('weight-validator-text'),
+        btnNormalizeWeights: document.getElementById('btn-normalize-weights'),
+        evaluationsList: document.getElementById('evaluations-list'),
+
+        resultCard: document.getElementById('result-card'),
+        statusBadge: document.getElementById('status-badge'),
+        finalGradeExact: document.getElementById('final-grade-exact'),
+        finalGradeRounded: document.getElementById('final-grade-rounded'),
+        diffToExempt: document.getElementById('diff-to-exempt'),
+        progressBarFill: document.getElementById('progress-bar-fill'),
+        markerPass: document.getElementById('marker-pass'),
+        markerExempt: document.getElementById('marker-exempt'),
+        labelMarkerPass: document.getElementById('label-marker-pass'),
+        labelMarkerExempt: document.getElementById('label-marker-exempt'),
+
+        summaryCatedraAvg: document.getElementById('summary-catedra-avg'),
+        summaryCatedraPts: document.getElementById('summary-catedra-pts'),
+        summaryLabCard: document.getElementById('summary-lab-card'),
+        summaryLabAvg: document.getElementById('summary-lab-avg'),
+        summaryLabPts: document.getElementById('summary-lab-pts'),
+
+        selectTargetEval: document.getElementById('select-target-eval'),
+        selectTargetGoal: document.getElementById('select-target-goal'),
+        targetResultBox: document.getElementById('target-result-box'),
+        targetResultSubtitle: document.getElementById('target-result-subtitle'),
+        targetResultValue: document.getElementById('target-result-value'),
+        targetResultHint: document.getElementById('target-result-hint'),
+        btnApplyTarget: document.getElementById('btn-apply-target'),
+
+        breakdownList: document.getElementById('breakdown-list'),
+
+        // Ventana de cálculo de nota de examen
+        btnOpenExam: document.getElementById('btn-open-exam'),
+        examModal: document.getElementById('exam-modal'),
+        examModalBackdrop: document.getElementById('exam-modal-backdrop'),
+        btnCloseExam: document.getElementById('btn-close-exam'),
+        examNpInput: document.getElementById('exam-np-input'),
+        btnUseCurrentNp: document.getElementById('btn-use-current-np'),
+        examNpLinkNote: document.getElementById('exam-np-link-note'),
+        examNpPts: document.getElementById('exam-np-pts'),
+        examGradeInput: document.getElementById('exam-grade-input'),
+        sliderExam: document.getElementById('slider-exam'),
+        examGradePts: document.getElementById('exam-grade-pts'),
+        examResultCard: document.getElementById('exam-result-card'),
+        examStatusBadge: document.getElementById('exam-status-badge'),
+        examFinalExact: document.getElementById('exam-final-exact'),
+        examFinalRounded: document.getElementById('exam-final-rounded'),
+        examNeedPass: document.getElementById('exam-need-pass'),
+        examNeedPassLabel: document.getElementById('exam-need-pass-label'),
+        examGoalHint: document.getElementById('exam-goal-hint'),
+      };
+
+      // Renderiza la lista dinámica de evaluaciones de cátedra
+      function renderEvaluationsList() {
+        dom.evaluationsList.innerHTML = '';
+        const canDelete = state.evaluations.length > 1;
+
+        state.evaluations.forEach((ev, index) => {
+          const card = document.createElement('div');
+          card.className = 'p-4 rounded-xl bg-slate-50/90 border border-slate-200/90 hover:border-indigo-200 transition space-y-3';
+          card.dataset.evalId = ev.id;
+
+          card.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <!-- Nombre Editable -->
+              <div class="flex items-center gap-2 flex-1 min-w-[160px]">
+                <span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0 tabular-nums">
+                  ${index + 1}
+                </span>
+                <input
+                  type="text"
+                  data-action="rename"
+                  data-id="${ev.id}"
+                  value="${ev.name.replace(/"/g, '&quot;')}"
+                  aria-label="Nombre de evaluación ${index + 1}"
+                  placeholder="Nombre evaluación"
+                  class="w-full font-bold text-sm sm:text-base text-slate-900 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:bg-white focus:px-2 py-0.5 rounded transition focus:outline-none"
+                />
+              </div>
+
+              <!-- Ponderación %, Aporte Puntos y Botón Eliminar -->
+              <div class="flex items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-1 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-2xs">
+                  <label class="text-[11px] font-semibold text-slate-400">Peso:</label>
+                  <input
+                    type="number"
+                    data-action="weight"
+                    data-id="${ev.id}"
+                    min="0"
+                    max="100"
+                    step="0.5"
+                    value="${ev.weight}"
+                    aria-label="Porcentaje de ${ev.name}"
+                    class="w-12 text-right font-bold text-xs sm:text-sm tabular-nums text-indigo-700 focus:outline-none"
+                  />
+                  <span class="text-xs font-bold text-slate-500">%</span>
+                </div>
+
+                <span
+                  data-role="eval-pts-${ev.id}"
+                  class="text-xs font-semibold text-slate-500 tabular-nums min-w-[68px] text-right"
+                  title="Puntos aportados a la nota final"
+                >
+                  +0,00 pts
+                </span>
+
+                ${
+                  canDelete
+                    ? `<button
+                        type="button"
+                        data-action="delete"
+                        data-id="${ev.id}"
+                        title="Eliminar esta evaluación"
+                        class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <polyline points="3 6 5 6 21 6"></polyline>
+                          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        </svg>
+                      </button>`
+                    : ''
+                }
+              </div>
+            </div>
+
+            <!-- Fila inferior: Deslizador y campo numérico sincronizados -->
+            <div class="flex items-center gap-3 pt-1">
+              <div class="flex-1">
+                <input
+                  type="range"
+                  data-action="slider"
+                  data-id="${ev.id}"
+                  min="1.0"
+                  max="7.0"
+                  step="0.1"
+                  value="${ev.grade.toFixed(1)}"
+                  aria-label="Deslizador nota ${ev.name}"
+                  class="w-full"
+                />
+                <div class="flex justify-between text-[10px] text-slate-400 font-medium px-0.5 tabular-nums">
+                  <span>1,0</span>
+                  <span>4,0</span>
+                  <span>5,0</span>
+                  <span>7,0</span>
+                </div>
+              </div>
+              <input
+                type="text"
+                inputmode="decimal"
+                data-action="grade-input"
+                data-id="${ev.id}"
+                value="${formatCL(ev.grade, 1)}"
+                aria-label="Nota numérica ${ev.name}"
+                class="w-16 text-center font-extrabold text-base sm:text-lg tabular-nums py-1.5 px-2 rounded-xl border-2 border-indigo-200 bg-white text-indigo-700 focus:outline-none focus:border-indigo-600 shrink-0"
+              />
+            </div>
+          `;
+
+          dom.evaluationsList.appendChild(card);
+        });
+
+        updateTargetSelectOptions();
+      }
+
+      // Actualiza el selector desplegable de "¿Qué nota necesito?"
+      function updateTargetSelectOptions() {
+        const options = state.evaluations.map((ev) => ({
+          id: ev.id,
+          label: `${ev.name} (${ev.weight}% Cát.)`,
+        }));
+
+        if (state.labEnabled) {
+          options.push({
+            id: 'lab',
+            label: `Nota de Laboratorio (${state.labWeight}% Global)`,
+          });
+        }
+
+        // Si la evaluación seleccionada ya no existe (por ej. se borró o se deshabilitó lab), elegir la última disponible
+        if (!options.some((opt) => opt.id === state.targetEvalId)) {
+          state.targetEvalId = options[options.length - 1].id;
+        }
+
+        dom.selectTargetEval.innerHTML = options
+          .map(
+            (opt) =>
+              `<option value="${opt.id}" ${opt.id === state.targetEvalId ? 'selected' : ''}>${opt.label}</option>`
+          )
+          .join('');
+
+        dom.selectTargetGoal.innerHTML = `
+          <option value="exempt" ${state.targetGoalType === 'exempt' ? 'selected' : ''}>Eximición (${formatCL(state.exemptGrade, 1)})</option>
+          <option value="pass" ${state.targetGoalType === 'pass' ? 'selected' : ''}>Aprobación (${formatCL(state.passGrade, 1)})</option>
+        `;
+      }
+
+      // Recalcula todas las métricas y actualiza el DOM sin destruir los inputs activos
+      function recalculateAll() {
+        const effectiveCatedraShare = state.labEnabled ? state.catedraWeight / 100 : 1.0;
+        const effectiveLabShare = state.labEnabled ? state.labWeight / 100 : 0.0;
+
+        // Suma de pesos internos de cátedra
+        const totalCatedraWeight = state.evaluations.reduce((acc, ev) => acc + ev.weight, 0);
+        const weightDiff = Math.abs(totalCatedraWeight - 100);
+
+        // Validador visual de ponderaciones de cátedra
+        if (weightDiff < 0.05) {
+          dom.weightValidatorBox.className = 'p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 flex flex-wrap items-center justify-between gap-3 transition-colors';
+          dom.weightValidatorDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0';
+          dom.weightValidatorText.innerHTML = `Ponderaciones de cátedra: <strong class="text-emerald-700">${formatCL(totalCatedraWeight, 1)}%</strong> (Completas)`;
+          dom.btnNormalizeWeights.classList.add('hidden');
+        } else {
+          dom.weightValidatorBox.className = 'p-3.5 rounded-xl bg-amber-50 border border-amber-300 flex flex-wrap items-center justify-between gap-3 transition-colors';
+          dom.weightValidatorDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping shrink-0';
+          const statusWord = totalCatedraWeight < 100 ? `faltan ${formatCL(100 - totalCatedraWeight, 1)}%` : `sobran ${formatCL(totalCatedraWeight - 100, 1)}%`;
+          dom.weightValidatorText.innerHTML = `Las ponderaciones de cátedra suman <strong class="text-amber-800">${formatCL(totalCatedraWeight, 1)}%</strong> (${statusWord})`;
+          dom.btnNormalizeWeights.classList.remove('hidden');
+        }
+
+        // Cálculo de promedio ponderado de cátedra
+        // Si los pesos no suman 100%, se calcula proporcionalmente sobre totalCatedraWeight (o 0 si es 0)
+        let weightedCatedraSum = 0;
+        state.evaluations.forEach((ev) => {
+          weightedCatedraSum += ev.grade * ev.weight;
+        });
+
+        const catedraAvg = totalCatedraWeight > 0 ? weightedCatedraSum / totalCatedraWeight : 1.0;
+        const catedraFinalPts = catedraAvg * effectiveCatedraShare;
+        const labFinalPts = state.labEnabled ? state.labGrade * effectiveLabShare : 0;
+
+        const finalGrade = catedraFinalPts + labFinalPts;
+        const roundedGrade = Math.round((finalGrade + Number.EPSILON) * 10) / 10;
+
+        // Sincroniza la ventana de examen con el promedio final actual
+        lastFinalGrade = finalGrade;
+        if (examNPLinked) {
+          dom.examNpInput.value = formatCL(finalGrade, 2);
+        }
+        if (!dom.examModal.classList.contains('hidden')) {
+          refreshExamCalculator();
+        }
+
+        // Actualizar etiquetas de aporte por cada evaluación de cátedra
+        state.evaluations.forEach((ev) => {
+          const shareInFinal = totalCatedraWeight > 0 ? (ev.weight / totalCatedraWeight) * effectiveCatedraShare : 0;
+          const pts = ev.grade * shareInFinal;
+          const ptsEl = document.querySelector(`[data-role="eval-pts-${ev.id}"]`);
+          if (ptsEl) {
+            ptsEl.textContent = `+${formatCL(pts, 2)} pts`;
+          }
+        });
+
+        // Actualizar panel de laboratorio
+        dom.labPtsBadge.textContent = `+${formatCL(labFinalPts, 2)} pts`;
+        dom.catedraGlobalShareBadge.textContent = state.labEnabled
+          ? `Vale ${state.catedraWeight}% del total`
+          : 'Vale 100% del total';
+
+        // Actualizar tarjeta principal de promedio final
+        dom.finalGradeExact.textContent = formatCL(finalGrade, 2);
+        dom.finalGradeRounded.textContent = formatCL(roundedGrade, 1);
+
+        // Barra de progreso y marcas de metas
+        const pctScale = ((finalGrade - 1.0) / 6.0) * 100;
+        dom.progressBarFill.style.width = `${Math.min(100, Math.max(0, pctScale))}%`;
+
+        const passPct = ((state.passGrade - 1.0) / 6.0) * 100;
+        const exemptPct = ((state.exemptGrade - 1.0) / 6.0) * 100;
+        dom.markerPass.style.left = `${Math.min(100, Math.max(0, passPct))}%`;
+        dom.markerExempt.style.left = `${Math.min(100, Math.max(0, exemptPct))}%`;
+        dom.labelMarkerPass.textContent = `Aprob: ${formatCL(state.passGrade, 1)}`;
+        dom.labelMarkerExempt.textContent = `Exim: ${formatCL(state.exemptGrade, 1)}`;
+
+        // Estado visual según metas
+        const diffExempt = finalGrade - state.exemptGrade;
+        if (finalGrade >= state.exemptGrade - 0.005) {
+          dom.resultCard.className = 'bg-white rounded-2xl shadow-md border-2 border-emerald-400 p-6 transition-colors duration-300';
+          dom.statusBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold tracking-wide bg-emerald-100 text-emerald-800';
+          dom.statusBadge.textContent = '¡EXIMIDO!';
+          dom.progressBarFill.className = 'h-full rounded-full transition-all duration-300 bg-emerald-500';
+          dom.diffToExempt.className = 'text-emerald-700 font-bold';
+          dom.diffToExempt.textContent =
+            diffExempt >= 0
+              ? `Superas la eximición por +${formatCL(diffExempt, 2)} pts`
+              : `Alcanzas el ${formatCL(state.exemptGrade, 1)} por redondeo`;
+        } else if (finalGrade >= state.passGrade - 0.005) {
+          dom.resultCard.className = 'bg-white rounded-2xl shadow-md border-2 border-amber-300 p-6 transition-colors duration-300';
+          dom.statusBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold tracking-wide bg-amber-100 text-amber-800';
+          dom.statusBadge.textContent = 'VA A EXAMEN';
+          dom.progressBarFill.className = 'h-full rounded-full transition-all duration-300 bg-amber-500';
+          dom.diffToExempt.className = 'text-amber-700 font-bold';
+          dom.diffToExempt.textContent = `Faltan ${formatCL(state.exemptGrade - finalGrade, 2)} pts para eximirte`;
+        } else {
+          dom.resultCard.className = 'bg-white rounded-2xl shadow-md border-2 border-rose-300 p-6 transition-colors duration-300';
+          dom.statusBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold tracking-wide bg-rose-100 text-rose-800';
+          dom.statusBadge.textContent = `REPROBADO (< ${formatCL(state.passGrade, 1)})`;
+          dom.progressBarFill.className = 'h-full rounded-full transition-all duration-300 bg-rose-500';
+          dom.diffToExempt.className = 'text-rose-700 font-bold';
+          dom.diffToExempt.textContent = `Faltan ${formatCL(state.passGrade - finalGrade, 2)} pts para aprobar`;
+        }
+
+        // Resumen Cátedra vs Laboratorio
+        dom.summaryCatedraAvg.textContent = formatCL(catedraAvg, 2);
+        dom.summaryCatedraPts.textContent = `${formatCL(catedraFinalPts, 2)} pts`;
+
+        if (state.labEnabled) {
+          dom.summaryLabCard.className = 'p-3 rounded-xl bg-emerald-50/60 border border-emerald-100 transition-opacity';
+          dom.summaryLabAvg.textContent = formatCL(state.labGrade, 2);
+          dom.summaryLabPts.textContent = `${formatCL(labFinalPts, 2)} pts`;
+        } else {
+          dom.summaryLabCard.className = 'p-3 rounded-xl bg-slate-100 border border-slate-200 opacity-60 transition-opacity';
+          dom.summaryLabAvg.textContent = 'N/A';
+          dom.summaryLabPts.textContent = '0,00 pts';
+        }
+
+        // Calcular nota objetivo ("¿Qué nota necesito?")
+        calculateTargetAdvisor(totalCatedraWeight, effectiveCatedraShare, effectiveLabShare);
+
+        // Renderizar desglose visual de puntos
+        renderBreakdown(totalCatedraWeight, effectiveCatedraShare, effectiveLabShare);
+      }
+
+      // Calcula la nota exacta requerida en la evaluación seleccionada
+      let lastCalculatedNeededGrade = null;
+
+      function calculateTargetAdvisor(totalCatedraWeight, effectiveCatedraShare, effectiveLabShare) {
+        const goalValue = state.targetGoalType === 'exempt' ? state.exemptGrade : state.passGrade;
+        const goalLabel = state.targetGoalType === 'exempt' ? 'eximirte' : 'aprobar';
+
+        let targetWeightInFinal = 0;
+        let pointsFromOthers = 0;
+        let targetName = '';
+
+        if (state.targetEvalId === 'lab' && state.labEnabled) {
+          targetName = 'Nota de Laboratorio';
+          targetWeightInFinal = effectiveLabShare;
+
+          // Puntos de toda la cátedra
+          state.evaluations.forEach((ev) => {
+            const share = totalCatedraWeight > 0 ? (ev.weight / totalCatedraWeight) * effectiveCatedraShare : 0;
+            pointsFromOthers += ev.grade * share;
+          });
+        } else {
+          const targetEv = state.evaluations.find((ev) => ev.id === state.targetEvalId) || state.evaluations[0];
+          targetName = targetEv.name;
+          targetWeightInFinal = totalCatedraWeight > 0 ? (targetEv.weight / totalCatedraWeight) * effectiveCatedraShare : 0;
+
+          state.evaluations.forEach((ev) => {
+            if (ev.id !== targetEv.id) {
+              const share = totalCatedraWeight > 0 ? (ev.weight / totalCatedraWeight) * effectiveCatedraShare : 0;
+              pointsFromOthers += ev.grade * share;
+            }
+          });
+
+          if (state.labEnabled) {
+            pointsFromOthers += state.labGrade * effectiveLabShare;
+          }
+        }
+
+        dom.targetResultSubtitle.textContent = `Para ${goalLabel} (${formatCL(goalValue, 1)}) necesitas en ${targetName}:`;
+
+        if (targetWeightInFinal <= 0) {
+          lastCalculatedNeededGrade = null;
+          dom.targetResultValue.textContent = 'Sin peso (0%)';
+          dom.targetResultHint.textContent = 'Esta evaluación tiene 0% de ponderación, por lo que no influye en la nota final.';
+          dom.btnApplyTarget.classList.add('hidden');
+          return;
+        }
+
+        const neededGrade = (goalValue - pointsFromOthers) / targetWeightInFinal;
+        lastCalculatedNeededGrade = neededGrade;
+
+        if (neededGrade <= 1.0) {
+          dom.targetResultBox.className = 'p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2.5';
+          dom.targetResultValue.className = 'text-2xl sm:text-3xl font-extrabold text-emerald-700 tabular-nums';
+          dom.targetResultValue.textContent = '1,00 (Ya asegurado)';
+          dom.targetResultHint.textContent = `Incluso sacando un 1,0 en ${targetName}, cumples la meta de ${formatCL(goalValue, 1)}.`;
+          dom.btnApplyTarget.classList.remove('hidden');
+        } else if (neededGrade <= 7.0) {
+          dom.targetResultBox.className = 'p-4 rounded-xl bg-indigo-50 border border-indigo-200 space-y-2.5';
+          dom.targetResultValue.className = 'text-2xl sm:text-3xl font-extrabold text-indigo-700 tabular-nums';
+          dom.targetResultValue.textContent = formatCL(neededGrade, 2);
+          dom.targetResultHint.textContent = `Con un ${formatCL(neededGrade, 2)} en ${targetName} (peso real ${formatCL(targetWeightInFinal * 100, 1)}%), alcanzas exactamente ${formatCL(goalValue, 1)}.`;
+          dom.btnApplyTarget.classList.remove('hidden');
+        } else {
+          const maxReachable = pointsFromOthers + 7.0 * targetWeightInFinal;
+          dom.targetResultBox.className = 'p-4 rounded-xl bg-rose-50 border border-rose-200 space-y-2.5';
+          dom.targetResultValue.className = 'text-2xl sm:text-3xl font-extrabold text-rose-700 tabular-nums';
+          dom.targetResultValue.textContent = `${formatCL(neededGrade, 2)} (Imposible)`;
+          dom.targetResultHint.textContent = `Supera el 7,0 máximo. Incluso con un 7,0 en ${targetName}, llegarías a ${formatCL(maxReachable, 2)}.`;
+          dom.btnApplyTarget.classList.remove('hidden');
+        }
+      }
+
+      // Renderiza las barras horizontales de desglose de puntos
+      function renderBreakdown(totalCatedraWeight, effectiveCatedraShare, effectiveLabShare) {
+        const items = state.evaluations.map((ev) => {
+          const realWeight = totalCatedraWeight > 0 ? (ev.weight / totalCatedraWeight) * effectiveCatedraShare : 0;
+          const pts = ev.grade * realWeight;
+          return {
+            name: ev.name,
+            grade: ev.grade,
+            realPct: realWeight * 100,
+            pts,
+            colorClass: 'bg-indigo-500',
+          };
+        });
+
+        if (state.labEnabled) {
+          items.push({
+            name: 'Laboratorio',
+            grade: state.labGrade,
+            realPct: effectiveLabShare * 100,
+            pts: state.labGrade * effectiveLabShare,
+            colorClass: 'bg-emerald-500',
+          });
+        }
+
+        dom.breakdownList.innerHTML = items
+          .map((item) => {
+            const barWidth = ((item.grade - 1.0) / 6.0) * 100;
+            return `
+              <div>
+                <div class="flex justify-between items-baseline mb-1 gap-2">
+                  <span class="text-slate-700 font-medium truncate">
+                    ${item.name}
+                    <span class="text-slate-400 text-xs tabular-nums">(${formatCL(item.grade, 1)} × ${formatCL(item.realPct, 1)}%)</span>
+                  </span>
+                  <span class="font-bold text-slate-900 tabular-nums shrink-0">+${formatCL(item.pts, 3)} pts</span>
+                </div>
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full ${item.colorClass} rounded-full transition-all duration-200" style="width: ${Math.max(0, Math.min(100, barWidth))}%"></div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      // ============================================================
+      // Ventana aparte: Nota final = NP (70%) + Examen (30%)
+      // ============================================================
+      function refreshExamCalculator() {
+        const np = parseGrade(dom.examNpInput.value, lastFinalGrade);
+        const examGrade = clampGrade(parseFloat(dom.sliderExam.value));
+
+        const npPts = np * NP_WEIGHT;
+        const examPts = examGrade * EXAM_WEIGHT;
+        const examFinal = npPts + examPts;
+        // La nota exacta se muestra con 2 decimales. El redondeo a 1 decimal debe
+        // partir de ese valor visible, no del crudo:
+        // 3,948 → se muestra 3,95 → se redondea a 4,0 (y no a 3,9).
+        const examShown = roundTo2(examFinal);
+        const examRounded = Math.round(examShown * 10 + 1e-9) / 10;
+
+        dom.examNpPts.textContent = `+${formatCL(npPts, 2)} pts`;
+        dom.examGradePts.textContent = `+${formatCL(examPts, 2)} pts`;
+        dom.examFinalExact.textContent = formatCL(examShown, 2);
+        dom.examFinalRounded.textContent = formatCL(examRounded, 1);
+
+        // Estado visual según la nota REDONDEADA a 1 decimal:
+        // un 3,95 exacto se muestra como 4,0 y cuenta como aprobado.
+        if (examRounded >= state.exemptGrade - 0.005) {
+          dom.examResultCard.className = 'p-4 rounded-xl bg-emerald-50 border border-emerald-300 space-y-3 transition-colors';
+          dom.examStatusBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold tracking-wide bg-emerald-100 text-emerald-800';
+          dom.examStatusBadge.textContent = 'EXIMIDO';
+        } else if (examRounded >= state.passGrade - 0.005) {
+          dom.examResultCard.className = 'p-4 rounded-xl bg-amber-50 border border-amber-300 space-y-3 transition-colors';
+          dom.examStatusBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold tracking-wide bg-amber-100 text-amber-800';
+          dom.examStatusBadge.textContent = 'APROBADO';
+        } else {
+          dom.examResultCard.className = 'p-4 rounded-xl bg-rose-50 border border-rose-300 space-y-3 transition-colors';
+          dom.examStatusBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold tracking-wide bg-rose-100 text-rose-800';
+          dom.examStatusBadge.textContent = 'REPROBADO';
+        }
+
+        // Nota mínima en el examen para aprobar
+        dom.examNeedPassLabel.textContent = `Para aprobar (${formatCL(state.passGrade, 1)})`;
+        setExamGoalText(dom.examNeedPass, state.passGrade, np);
+
+        dom.examGoalHint.textContent =
+          `La nota final se redondea a 1 decimal: para aprobar solo necesitas ${formatCL(state.passGrade, 1)} ` +
+          `(basta con ${formatCL(roundTo2(state.passGrade - 0.05), 2)} exacto). ` +
+          'Si la nota necesaria supera 7,0, la meta no es alcanzable.';
+
+        dom.examNpLinkNote.textContent = examNPLinked
+          ? 'Se actualiza automáticamente con el promedio de la calculadora principal.'
+          : 'NP ingresado manualmente. Presiona "Usar mi promedio actual" para volver a vincularlo.';
+      }
+
+      // Nota final cruda mínima para que, al mostrarse con 2 decimales y
+      // redondearse a 1, alcance la meta.
+      // Ej.: para un 4,0 final basta un 3,945 crudo, que se muestra como 3,95.
+      function minFinalForRoundedGoal(goal) {
+        return Math.max(1.0, goal - 0.055);
+      }
+
+      // neededExam = (nota final mínima - NP × 70%) / 30%
+      function setExamGoalText(el, goal, np) {
+        const neededExam = (minFinalForRoundedGoal(goal) - np * NP_WEIGHT) / EXAM_WEIGHT;
+
+        if (neededExam <= 1.0) {
+          el.textContent = 'Asegurado';
+          el.className = 'text-lg font-extrabold text-emerald-700 tabular-nums';
+        } else if (neededExam <= 7.0) {
+          // Se redondea hacia arriba a 1 decimal (la precisión del deslizador),
+          // para que al ingresar esa nota la meta quede realmente cumplida.
+          const safeExam = Math.min(7.0, Math.ceil(neededExam * 10 - 1e-9) / 10);
+          el.textContent = formatCL(safeExam, 1);
+          el.className = 'text-lg font-extrabold text-slate-900 tabular-nums';
+        } else {
+          el.textContent = 'Imposible';
+          el.className = 'text-lg font-extrabold text-rose-700 tabular-nums';
+        }
+      }
+
+      function openExamModal() {
+        examNPLinked = true;
+        dom.examNpInput.value = formatCL(lastFinalGrade, 2);
+        dom.examModal.classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+        refreshExamCalculator();
+        dom.examNpInput.focus();
+        dom.examNpInput.select();
+      }
+
+      function closeExamModal() {
+        dom.examModal.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+        dom.btnOpenExam.focus();
+      }
+
+      // Actualiza el estado visual del Toggle Switch de Laboratorio
+      function syncLabToggleUI() {
+        if (state.labEnabled) {
+          dom.toggleLab.setAttribute('aria-checked', 'true');
+          dom.toggleLab.classList.remove('bg-slate-300');
+          dom.toggleLab.classList.add('bg-emerald-600');
+          dom.toggleLabKnob.classList.remove('translate-x-0');
+          dom.toggleLabKnob.classList.add('translate-x-6');
+
+          dom.labStatusPill.textContent = 'Habilitado';
+          dom.labStatusPill.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+          dom.labToggleSubtitle.textContent = `El promedio final se reparte entre Cátedra (${state.catedraWeight}%) y Laboratorio (${state.labWeight}%).`;
+
+          dom.labActivePanel.classList.remove('hidden');
+          dom.labDisabledBanner.classList.add('hidden');
+        } else {
+          dom.toggleLab.setAttribute('aria-checked', 'false');
+          dom.toggleLab.classList.remove('bg-emerald-600');
+          dom.toggleLab.classList.add('bg-slate-300');
+          dom.toggleLabKnob.classList.remove('translate-x-6');
+          dom.toggleLabKnob.classList.add('translate-x-0');
+
+          dom.labStatusPill.textContent = 'Deshabilitado';
+          dom.labStatusPill.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600';
+          dom.labToggleSubtitle.textContent = 'Cátedra pasa automáticamente a valer el 100% de la nota final.';
+
+          dom.labActivePanel.classList.add('hidden');
+          dom.labDisabledBanner.classList.remove('hidden');
+        }
+
+        updateTargetSelectOptions();
+        recalculateAll();
+      }
+
+      // Delegación de eventos para la lista dinámica de evaluaciones
+      dom.evaluationsList.addEventListener('input', (e) => {
+        const target = e.target;
+        const action = target.dataset.action;
+        const id = target.dataset.id;
+        if (!action || !id) return;
+
+        const ev = state.evaluations.find((item) => item.id === id);
+        if (!ev) return;
+
+        if (action === 'slider') {
+          const val = parseFloat(target.value);
+          ev.grade = val;
+          const gradeInput = dom.evaluationsList.querySelector(`[data-action="grade-input"][data-id="${id}"]`);
+          if (gradeInput) gradeInput.value = formatCL(val, 1);
+          recalculateAll();
+        } else if (action === 'rename') {
+          ev.name = target.value.trim() || 'Evaluación';
+          updateTargetSelectOptions();
+          recalculateAll();
+        } else if (action === 'weight') {
+          ev.weight = parseWeight(target.value, 0);
+          updateTargetSelectOptions();
+          recalculateAll();
+        }
+      });
+
+      dom.evaluationsList.addEventListener('change', (e) => {
+        const target = e.target;
+        const action = target.dataset.action;
+        const id = target.dataset.id;
+        if (!action || !id) return;
+
+        const ev = state.evaluations.find((item) => item.id === id);
+        if (!ev) return;
+
+        if (action === 'grade-input') {
+          const val = parseGrade(target.value, ev.grade);
+          ev.grade = val;
+          target.value = formatCL(val, 1);
+          const slider = dom.evaluationsList.querySelector(`[data-action="slider"][data-id="${id}"]`);
+          if (slider) slider.value = val.toFixed(1);
+          recalculateAll();
+        } else if (action === 'weight') {
+          const val = parseWeight(target.value, ev.weight);
+          ev.weight = val;
+          target.value = val;
+          updateTargetSelectOptions();
+          recalculateAll();
+        }
+      });
+
+      dom.evaluationsList.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action="delete"]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        if (state.evaluations.length <= 1) return;
+
+        state.evaluations = state.evaluations.filter((ev) => ev.id !== id);
+        renderEvaluationsList();
+        recalculateAll();
+      });
+
+      // Agregar nueva evaluación de cátedra
+      dom.btnAddEval.addEventListener('click', () => {
+        const currentTotal = state.evaluations.reduce((sum, ev) => sum + ev.weight, 0);
+        const suggestedWeight = currentTotal < 100 ? Math.max(0, 100 - currentTotal) : 10;
+
+        state.evaluations.push({
+          id: `eval-${nextEvalCounter++}`,
+          name: `Evaluación ${state.evaluations.length + 1}`,
+          weight: suggestedWeight,
+          grade: 4.0,
+        });
+
+        renderEvaluationsList();
+        recalculateAll();
+      });
+
+      // Normalizar pesos de cátedra al 100%
+      dom.btnNormalizeWeights.addEventListener('click', () => {
+        const total = state.evaluations.reduce((sum, ev) => sum + ev.weight, 0);
+        if (total <= 0) {
+          const equal = Math.round((100 / state.evaluations.length) * 10) / 10;
+          state.evaluations.forEach((ev) => (ev.weight = equal));
+        } else {
+          let accumulated = 0;
+          state.evaluations.forEach((ev, idx) => {
+            if (idx === state.evaluations.length - 1) {
+              ev.weight = Math.max(0, Math.round((100 - accumulated) * 10) / 10);
+            } else {
+              const normalized = Math.round(((ev.weight / total) * 100) * 10) / 10;
+              ev.weight = normalized;
+              accumulated += normalized;
+            }
+          });
+        }
+        renderEvaluationsList();
+        recalculateAll();
+      });
+
+      // Toggle Laboratorio
+      dom.toggleLab.addEventListener('click', () => {
+        state.labEnabled = !state.labEnabled;
+        syncLabToggleUI();
+      });
+
+      // Sincronización de pesos globales Cátedra vs Laboratorio
+      dom.inputCatedraWeight.addEventListener('input', () => {
+        const cat = parseWeight(dom.inputCatedraWeight.value, 70);
+        state.catedraWeight = cat;
+        state.labWeight = Math.max(0, 100 - cat);
+        dom.inputLabWeight.value = state.labWeight;
+        dom.labToggleSubtitle.textContent = `El promedio final se reparte entre Cátedra (${state.catedraWeight}%) y Laboratorio (${state.labWeight}%).`;
+        updateTargetSelectOptions();
+        recalculateAll();
+      });
+
+      dom.inputLabWeight.addEventListener('input', () => {
+        const labW = parseWeight(dom.inputLabWeight.value, 30);
+        state.labWeight = labW;
+        state.catedraWeight = Math.max(0, 100 - labW);
+        dom.inputCatedraWeight.value = state.catedraWeight;
+        dom.labToggleSubtitle.textContent = `El promedio final se reparte entre Cátedra (${state.catedraWeight}%) y Laboratorio (${state.labWeight}%).`;
+        updateTargetSelectOptions();
+        recalculateAll();
+      });
+
+      // Deslizador e Input numérico de Laboratorio
+      dom.sliderLab.addEventListener('input', () => {
+        const val = parseFloat(dom.sliderLab.value);
+        state.labGrade = val;
+        dom.inputLabGrade.value = formatCL(val, 1);
+        recalculateAll();
+      });
+
+      dom.inputLabGrade.addEventListener('change', () => {
+        const val = parseGrade(dom.inputLabGrade.value, state.labGrade);
+        state.labGrade = val;
+        dom.inputLabGrade.value = formatCL(val, 1);
+        dom.sliderLab.value = val.toFixed(1);
+        recalculateAll();
+      });
+
+      // Metas: Nota de aprobación y eximición
+      dom.inputPassGrade.addEventListener('change', () => {
+        state.passGrade = parseGrade(dom.inputPassGrade.value, 4.0);
+        dom.inputPassGrade.value = formatCL(state.passGrade, 1);
+        updateTargetSelectOptions();
+        recalculateAll();
+      });
+
+      dom.inputExemptGrade.addEventListener('change', () => {
+        state.exemptGrade = parseGrade(dom.inputExemptGrade.value, 5.0);
+        dom.inputExemptGrade.value = formatCL(state.exemptGrade, 1);
+        updateTargetSelectOptions();
+        recalculateAll();
+      });
+
+      // Selectores de calculadora de nota objetivo
+      dom.selectTargetEval.addEventListener('change', () => {
+        state.targetEvalId = dom.selectTargetEval.value;
+        recalculateAll();
+      });
+
+      dom.selectTargetGoal.addEventListener('change', () => {
+        state.targetGoalType = dom.selectTargetGoal.value;
+        recalculateAll();
+      });
+
+      // Botón "Aplicar al deslizador" en Nota Objetivo
+      dom.btnApplyTarget.addEventListener('click', () => {
+        if (lastCalculatedNeededGrade === null) return;
+        const clamped = clampGrade(Math.ceil(lastCalculatedNeededGrade * 10) / 10);
+
+        if (state.targetEvalId === 'lab' && state.labEnabled) {
+          state.labGrade = clamped;
+          dom.sliderLab.value = clamped.toFixed(1);
+          dom.inputLabGrade.value = formatCL(clamped, 1);
+        } else {
+          const ev = state.evaluations.find((item) => item.id === state.targetEvalId);
+          if (ev) {
+            ev.grade = clamped;
+            renderEvaluationsList();
+          }
+        }
+        recalculateAll();
+      });
+
+      // Botón "Restablecer valores"
+      dom.btnResetDefaults.addEventListener('click', () => {
+        state = getDefaultState();
+        dom.inputPassGrade.value = formatCL(state.passGrade, 1);
+        dom.inputExemptGrade.value = formatCL(state.exemptGrade, 1);
+        dom.inputCatedraWeight.value = state.catedraWeight;
+        dom.inputLabWeight.value = state.labWeight;
+        dom.sliderLab.value = state.labGrade.toFixed(1);
+        dom.inputLabGrade.value = formatCL(state.labGrade, 1);
+
+        // La ventana de examen vuelve también a sus valores por defecto
+        examNPLinked = true;
+        dom.sliderExam.value = '4.0';
+        dom.examGradeInput.value = '4,0';
+
+        renderEvaluationsList();
+        syncLabToggleUI();
+      });
+
+      // ============================================================
+      // Eventos de la ventana de nota de examen
+      // ============================================================
+      dom.btnOpenExam.addEventListener('click', openExamModal);
+      dom.btnCloseExam.addEventListener('click', closeExamModal);
+      dom.examModalBackdrop.addEventListener('click', closeExamModal);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !dom.examModal.classList.contains('hidden')) {
+          closeExamModal();
+        }
+      });
+
+      dom.examNpInput.addEventListener('input', () => {
+        examNPLinked = false;
+        refreshExamCalculator();
+      });
+
+      dom.examNpInput.addEventListener('change', () => {
+        const np = parseGrade(dom.examNpInput.value, lastFinalGrade);
+        dom.examNpInput.value = formatCL(np, 2);
+        refreshExamCalculator();
+      });
+
+      dom.btnUseCurrentNp.addEventListener('click', () => {
+        examNPLinked = true;
+        dom.examNpInput.value = formatCL(lastFinalGrade, 2);
+        refreshExamCalculator();
+      });
+
+      dom.sliderExam.addEventListener('input', () => {
+        const val = clampGrade(parseFloat(dom.sliderExam.value));
+        dom.examGradeInput.value = formatCL(val, 1);
+        refreshExamCalculator();
+      });
+
+      dom.examGradeInput.addEventListener('change', () => {
+        const val = parseGrade(dom.examGradeInput.value, state.passGrade);
+        dom.examGradeInput.value = formatCL(val, 1);
+        dom.sliderExam.value = val.toFixed(1);
+        refreshExamCalculator();
+      });
+
+      // Inicialización
+      renderEvaluationsList();
+      syncLabToggleUI();
+      refreshExamCalculator();
+    })();
+  </script>
+</body>
+</html>
