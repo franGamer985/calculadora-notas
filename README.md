@@ -155,6 +155,11 @@ La página usa Tailwind CSS y la fuente Inter desde CDN, por lo que necesitas co
 
 ```text
 calculadora-notas/
-├── index.html   # Toda la aplicación (HTML, estilos y lógica)
-└── README.md    # Esta guía de uso
+├── index.html       # Toda la aplicación (HTML, estilos y lógica)
+├── README.md        # Esta guía de uso
+└── assets/          # Recursos estáticos (favicon, iconos)
+    ├── favicon.svg
+    ├── favicon-16.png
+    ├── favicon-32.png
+    └── apple-touch-icon.png
 ```

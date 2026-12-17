@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- Background circle -->
+  <circle cx="16" cy="16" r="15" fill="#4F46E5"/>
+  
+  <!-- Calculator body -->
+  <rect x="6" y="5" width="20" height="22" rx="2" fill="white"/>
+  
+  <!-- Display -->
+  <rect x="8" y="7" width="16" height="5" rx="1" fill="#E2E8F0"/>
+  <text x="22" y="10.5" font-family="system-ui, sans-serif" font-size="3" font-weight="bold" fill="#1E293B" text-anchor="end">123</text>
+  
+  <!-- Buttons grid -->
+  <g fill="#4F46E5">
+    <rect x="8" y="14" width="3" height="3" rx="0.5"/>
+    <rect x="12" y="14" width="3" height="3" rx="0.5"/>
+    <rect x="16" y="14" width="3" height="3" rx="0.5"/>
+    <rect x="20" y="14" width="3" height="3" rx="0.5"/>
+    
+    <rect x="8" y="18" width="3" height="3" rx="0.5"/>
+    <rect x="12" y="18" width="3" height="3" rx="0.5"/>
+    <rect x="16" y="18" width="3" height="3" rx="0.5"/>
+    <rect x="20" y="18" width="3" height="3" rx="0.5"/>
+    
+    <rect x="8" y="22" width="3" height="3" rx="0.5"/>
+    <rect x="12" y="22" width="3" height="3" rx="0.5"/>
+    <rect x="16" y="22" width="3" height="3" rx="0.5"/>
+    <rect x="20" y="22" width="3" height="3" rx="0.5" fill="#EF4444"/>
+  </g>
+</svg>
