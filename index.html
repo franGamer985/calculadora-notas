@@ -486,7 +486,7 @@
         </section>
       </div>
 
-      <!-- COLUMNA DERECHA (5 cols): Panel Fijo de Resultados y Acceso a Examen -->
+      <!-- COLUMNA DERECHA (5 cols): Panel Fijo de Resultados y Calculadora de Examen -->
       <div class="lg:col-span-5 space-y-6 sticky top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto">
         <!-- 1. Tarjeta Principal de Resultado Final -->
         <section id="result-card" class="bg-white rounded-2xl shadow-md border-2 border-amber-300 p-6 transition-colors duration-300">
@@ -567,47 +567,10 @@
           </div>
         </section>
 
-        <!-- 2. Acceso a la calculadora de nota de examen -->
-        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5">
-          <button
-            type="button"
-            id="btn-open-exam"
-            class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition active:scale-95"
-            title="Abre una ventana para calcular la nota final con el examen (NP 70% + Examen 30%)"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M4 19V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14"></path>
-              <path d="M2 21h20"></path>
-              <path d="M8 7h8"></path>
-              <path d="M8 11h8"></path>
-              <path d="M8 15h4"></path>
-            </svg>
-            Calcular nota de examen
-          </button>
-        </section>
-
-      </div>
-    </div>
-  </div>
-
-  <!-- ============================================================ -->
-  <!-- Ventana Aparte: Calculadora de Nota de Examen (NP 70% + Ex. 30%) -->
-  <!-- ============================================================ -->
-  <div
-    id="exam-modal"
-    class="hidden fixed inset-0 z-50 overflow-y-auto"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="exam-modal-title"
-  >
-    <!-- Fondo oscuro -->
-    <div id="exam-modal-backdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm"></div>
-
-    <div class="relative z-10 flex min-h-full items-start sm:items-center justify-center p-3 sm:p-6">
-      <div class="w-full max-w-xl max-h-[calc(100vh-1.5rem)] overflow-y-auto bg-white rounded-2xl shadow-2xl border border-slate-200">
-        <!-- Encabezado de la ventana -->
-        <div class="flex items-start justify-between gap-4 p-5 sm:p-6 border-b border-slate-100 bg-gradient-to-r from-indigo-50 via-white to-white">
-          <div class="flex items-start gap-3">
+        <!-- 2. Calculadora de Nota de Examen (NP 70% + Examen 30%) -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 space-y-4">
+          <!-- Encabezado -->
+          <div class="flex items-start gap-3 pb-4 border-b border-slate-100">
             <span class="p-2.5 rounded-xl bg-indigo-100 text-indigo-700 shrink-0">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="4" y="2" width="16" height="20" rx="2"></rect>
@@ -620,7 +583,7 @@
               </svg>
             </span>
             <div>
-              <h2 id="exam-modal-title" class="text-base sm:text-lg font-bold text-slate-900">
+              <h2 id="exam-modal-title" class="text-base font-bold text-slate-900">
                 Calculadora de Nota de Examen
               </h2>
               <p class="text-xs text-slate-500 mt-0.5">
@@ -628,20 +591,7 @@
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            id="btn-close-exam"
-            aria-label="Cerrar calculadora de examen"
-            class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition shrink-0"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-          </button>
-        </div>
 
-        <div class="p-5 sm:p-6 space-y-4">
           <!-- Fórmula -->
           <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs sm:text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 tabular-nums">
             <span class="text-indigo-700">NP × 70%</span>
@@ -766,7 +716,8 @@
               La nota final se redondea a 1 decimal: para aprobar solo necesitas 4,0 (basta con 3,95 exacto). Si la nota necesaria supera 7,0, la meta no es alcanzable.
             </p>
           </div>
-        </div>
+        </section>
+
       </div>
     </div>
   </div>
@@ -875,11 +826,7 @@
         summaryLabAvg: document.getElementById('summary-lab-avg'),
         summaryLabPts: document.getElementById('summary-lab-pts'),
 
-        // Ventana de cálculo de nota de examen
-        btnOpenExam: document.getElementById('btn-open-exam'),
-        examModal: document.getElementById('exam-modal'),
-        examModalBackdrop: document.getElementById('exam-modal-backdrop'),
-        btnCloseExam: document.getElementById('btn-close-exam'),
+        // Calculadora de nota de examen (integrada en la columna derecha)
         examNpInput: document.getElementById('exam-np-input'),
         btnUseCurrentNp: document.getElementById('btn-use-current-np'),
         examNpLinkNote: document.getElementById('exam-np-link-note'),
@@ -1043,14 +990,12 @@
         const finalGrade = catedraFinalPts + labFinalPts;
         const roundedGrade = Math.round((finalGrade + Number.EPSILON) * 10) / 10;
 
-        // Sincroniza la ventana de examen con el promedio final REDONDEADO a 1 decimal
+        // Sincroniza la calculadora de examen con el promedio final REDONDEADO a 1 decimal
         lastFinalGrade = roundedGrade;
         if (examNPLinked) {
           dom.examNpInput.value = formatCL(roundedGrade, 1);
         }
-        if (!dom.examModal.classList.contains('hidden')) {
-          refreshExamCalculator();
-        }
+        refreshExamCalculator();
 
         // Actualizar etiquetas de aporte por cada evaluación de cátedra
         state.evaluations.forEach((ev) => {
@@ -1128,7 +1073,7 @@
       }
 
       // ============================================================
-      // Ventana aparte: Nota final = NP (70%) + Examen (30%)
+      // Calculadora de examen: Nota final = NP (70%) + Examen (30%)
       // ============================================================
       function refreshExamCalculator() {
         const np = parseGrade(dom.examNpInput.value, lastFinalGrade);
@@ -1202,22 +1147,6 @@
           el.textContent = 'Imposible';
           el.className = 'text-lg font-extrabold text-rose-700 tabular-nums';
         }
-      }
-
-      function openExamModal() {
-        examNPLinked = true;
-        dom.examNpInput.value = formatCL(lastFinalGrade, 1);
-        dom.examModal.classList.remove('hidden');
-        document.body.classList.add('overflow-hidden');
-        refreshExamCalculator();
-        dom.examNpInput.focus();
-        dom.examNpInput.select();
-      }
-
-      function closeExamModal() {
-        dom.examModal.classList.add('hidden');
-        document.body.classList.remove('overflow-hidden');
-        dom.btnOpenExam.focus();
       }
 
       // Actualiza el estado visual del Toggle Switch de Laboratorio
@@ -1415,7 +1344,7 @@
         dom.sliderLab.value = state.labGrade.toFixed(1);
         dom.inputLabGrade.value = formatCL(state.labGrade, 1);
 
-        // La ventana de examen vuelve también a sus valores por defecto
+        // La calculadora de examen vuelve también a sus valores por defecto
         examNPLinked = true;
         dom.sliderExam.value = '4.0';
         dom.examGradeInput.value = '4,0';
@@ -1425,18 +1354,8 @@
       });
 
       // ============================================================
-      // Eventos de la ventana de nota de examen
+      // Eventos de la calculadora de nota de examen
       // ============================================================
-      dom.btnOpenExam.addEventListener('click', openExamModal);
-      dom.btnCloseExam.addEventListener('click', closeExamModal);
-      dom.examModalBackdrop.addEventListener('click', closeExamModal);
-
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !dom.examModal.classList.contains('hidden')) {
-          closeExamModal();
-        }
-      });
-
       dom.examNpInput.addEventListener('input', () => {
         examNPLinked = false;
         refreshExamCalculator();
