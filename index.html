@@ -487,39 +487,39 @@
       </div>
 
       <!-- COLUMNA DERECHA (5 cols): Panel Fijo de Resultados y Calculadora de Examen -->
-      <div class="lg:col-span-5 space-y-6 sticky top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto">
+      <div class="lg:col-span-5 space-y-3 sticky top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto">
         <!-- 1. Tarjeta Principal de Resultado Final -->
-        <section id="result-card" class="bg-white rounded-2xl shadow-md border-2 border-amber-300 p-6 transition-colors duration-300">
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Promedio Final Ponderado</span>
-            <span id="status-badge" class="px-3 py-1 rounded-full text-xs font-extrabold tracking-wide bg-amber-100 text-amber-800">
+        <section id="result-card" class="bg-white rounded-2xl shadow-md border-2 border-amber-300 p-3 transition-colors duration-300">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Promedio Final Ponderado</span>
+            <span id="status-badge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide bg-amber-100 text-amber-800">
               VA A EXAMEN
             </span>
           </div>
 
           <!-- Número grande + Nota redondeada -->
-          <div class="flex items-baseline justify-between gap-4 my-2">
-            <div>
-              <div id="final-grade-exact" class="text-5xl sm:text-6xl font-extrabold tracking-tight text-slate-900 tabular-nums">
+          <div class="flex items-center justify-between gap-4 my-1">
+            <div class="flex items-baseline gap-2">
+              <div id="final-grade-exact" class="text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums">
                 4,00
               </div>
-              <p class="text-xs text-slate-500 mt-1">
-                Promedio exacto calculado
+              <p class="text-[10px] text-slate-500">
+                Promedio exacto
               </p>
             </div>
-            <div class="text-right bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200/80">
-              <span class="text-[11px] font-semibold uppercase text-slate-400 block">Redondeo (1 dec.)</span>
-              <span id="final-grade-rounded" class="text-2xl font-extrabold text-slate-800 tabular-nums">4,0</span>
+            <div class="text-right bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200/80">
+              <span class="text-[9px] font-semibold uppercase text-slate-400 block leading-tight">Redondeo (1 dec.)</span>
+              <span id="final-grade-rounded" class="text-lg font-extrabold text-slate-800 tabular-nums leading-tight">4,0</span>
             </div>
           </div>
 
           <!-- Barra de Progreso Visual hacia Eximición -->
-          <div class="mt-5">
-            <div class="flex justify-between text-xs font-semibold mb-1.5 tabular-nums">
+          <div class="mt-2">
+            <div class="flex justify-between text-[10px] font-semibold mb-0.5 tabular-nums">
               <span class="text-slate-600">Escala 1,0 a 7,0</span>
               <span id="diff-to-exempt" class="text-amber-700">Faltan 1,00 pts para eximirte</span>
             </div>
-            <div class="relative w-full h-4 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+            <div class="relative w-full h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
               <div
                 id="progress-bar-fill"
                 class="h-full rounded-full transition-all duration-300 bg-amber-500"
@@ -540,7 +540,7 @@
                 title="Meta de Eximición"
               ></div>
             </div>
-            <div class="flex justify-between text-[11px] font-semibold text-slate-400 mt-1.5 tabular-nums">
+            <div class="flex justify-between text-[9px] font-semibold text-slate-400 mt-0.5 tabular-nums">
               <span>1,0</span>
               <span id="label-marker-pass">Aprob: 4,0</span>
               <span id="label-marker-exempt" class="text-slate-700 font-bold">Exim: 5,0</span>
@@ -549,30 +549,30 @@
           </div>
 
           <!-- Resumen rápido Cátedra vs Laboratorio -->
-          <div class="grid grid-cols-2 gap-3 mt-6 pt-5 border-t border-slate-100">
-            <div class="p-3 rounded-xl bg-indigo-50/60 border border-indigo-100">
-              <span class="text-[11px] font-semibold uppercase text-indigo-900/70 block">Promedio Cátedra</span>
-              <div class="flex items-baseline justify-between mt-1 tabular-nums">
-                <span id="summary-catedra-avg" class="text-xl font-extrabold text-indigo-950">4,00</span>
-                <span id="summary-catedra-pts" class="text-xs font-bold text-indigo-700">2,80 pts</span>
+          <div class="grid grid-cols-2 gap-2 mt-1.5 pt-1.5 border-t border-slate-100">
+            <div class="px-2.5 py-1.5 rounded-lg bg-indigo-50/60 border border-indigo-100">
+              <span class="text-[9px] font-semibold uppercase text-indigo-900/70 block">Promedio Cátedra</span>
+              <div class="flex items-baseline justify-between mt-0.5 tabular-nums">
+                <span id="summary-catedra-avg" class="text-base font-extrabold text-indigo-950">4,00</span>
+                <span id="summary-catedra-pts" class="text-[10px] font-bold text-indigo-700">2,80 pts</span>
               </div>
             </div>
-            <div id="summary-lab-card" class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-100">
-              <span class="text-[11px] font-semibold uppercase text-emerald-900/70 block">Nota Laboratorio</span>
-              <div class="flex items-baseline justify-between mt-1 tabular-nums">
-                <span id="summary-lab-avg" class="text-xl font-extrabold text-emerald-950">4,00</span>
-                <span id="summary-lab-pts" class="text-xs font-bold text-emerald-700">1,20 pts</span>
+            <div id="summary-lab-card" class="px-2.5 py-1.5 rounded-lg bg-emerald-50/60 border border-emerald-100">
+              <span class="text-[9px] font-semibold uppercase text-emerald-900/70 block">Nota Laboratorio</span>
+              <div class="flex items-baseline justify-between mt-0.5 tabular-nums">
+                <span id="summary-lab-avg" class="text-base font-extrabold text-emerald-950">4,00</span>
+                <span id="summary-lab-pts" class="text-[10px] font-bold text-emerald-700">1,20 pts</span>
               </div>
             </div>
           </div>
         </section>
 
         <!-- 2. Calculadora de Nota de Examen (NP 70% + Examen 30%) -->
-        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 space-y-4">
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-3 space-y-1.5">
           <!-- Encabezado -->
-          <div class="flex items-start gap-3 pb-4 border-b border-slate-100">
-            <span class="p-2.5 rounded-xl bg-indigo-100 text-indigo-700 shrink-0">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <div class="flex items-center gap-2 pb-1.5 border-b border-slate-100">
+            <span class="p-1 rounded-lg bg-indigo-100 text-indigo-700 shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="4" y="2" width="16" height="20" rx="2"></rect>
                 <line x1="8" y1="6" x2="16" y2="6"></line>
                 <line x1="8" y1="10" x2="10" y2="10"></line>
@@ -582,84 +582,77 @@
                 <line x1="8" y1="18" x2="16" y2="18"></line>
               </svg>
             </span>
-            <div>
-              <h2 id="exam-modal-title" class="text-base font-bold text-slate-900">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0">
+              <h2 id="exam-modal-title" class="text-xs font-bold text-slate-900">
                 Calculadora de Nota de Examen
               </h2>
-              <p class="text-xs text-slate-500 mt-0.5">
-                Nota final del ramo = NP (70%) + Nota del examen (30%)
+              <p class="text-[10px] text-slate-500">
+                NP (70%) + Examen (30%)
               </p>
             </div>
           </div>
 
-          <!-- Fórmula -->
-          <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs sm:text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 tabular-nums">
-            <span class="text-indigo-700">NP × 70%</span>
-            <span class="text-slate-400 font-semibold">+</span>
-            <span class="text-emerald-700">Examen × 30%</span>
-            <span class="text-slate-400 font-semibold">=</span>
-            <span class="text-slate-900">Nota final</span>
-          </div>
-
           <!-- Promedio NP (70%) -->
-          <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-100 space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <label for="exam-np-input" class="font-bold text-sm text-indigo-950">
+          <div class="p-2 rounded-lg bg-indigo-50/60 border border-indigo-100 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-baseline gap-1.5 min-w-0">
+                <label for="exam-np-input" class="font-bold text-[11px] text-indigo-950 whitespace-nowrap">
                   Promedio final ponderado (NP)
                 </label>
-                <p class="text-xs text-slate-500">
-                  Aporte al ramo: <strong id="exam-np-pts" class="text-indigo-700 tabular-nums">+3,49 pts</strong>
-                </p>
+                <span class="text-[10px] text-slate-500 whitespace-nowrap">
+                  Aporte: <strong id="exam-np-pts" class="text-indigo-700 tabular-nums">+3,49 pts</strong>
+                </span>
               </div>
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">70%</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800">70%</span>
                 <input
                   type="text"
                   inputmode="decimal"
                   id="exam-np-input"
                   value="4,0"
                   aria-label="Promedio final ponderado NP"
-                  class="w-20 text-center font-extrabold text-lg tabular-nums py-1.5 px-2 rounded-xl border-2 border-indigo-300 bg-white text-indigo-700 focus:outline-none focus:border-indigo-600"
+                  class="w-14 text-center font-extrabold text-sm tabular-nums py-0.5 px-1 rounded-lg border-2 border-indigo-300 bg-white text-indigo-700 focus:outline-none focus:border-indigo-600"
                 />
               </div>
             </div>
-            <button
-              type="button"
-              id="btn-use-current-np"
-              class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition active:scale-95"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <polyline points="23 4 23 10 17 10"></polyline>
-                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-              </svg>
-              Usar mi promedio actual
-            </button>
-            <p id="exam-np-link-note" class="text-[11px] text-indigo-900/60">
-              Se actualiza automáticamente con el promedio de la calculadora principal.
-            </p>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                id="btn-use-current-np"
+                class="inline-flex items-center justify-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded-md bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition active:scale-95 shrink-0"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="23 4 23 10 17 10"></polyline>
+                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                </svg>
+                Usar promedio actual
+              </button>
+              <p id="exam-np-link-note" class="text-[9px] text-indigo-900/60 leading-tight">
+                Se sincroniza automáticamente
+              </p>
+            </div>
           </div>
 
           <!-- Nota del Examen (30%) -->
-          <div class="p-4 rounded-xl bg-emerald-50/50 border border-emerald-200 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <label for="exam-grade-input" class="font-bold text-sm text-emerald-950">
+          <div class="p-2 rounded-lg bg-emerald-50/50 border border-emerald-200 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-baseline gap-1.5 min-w-0">
+                <label for="exam-grade-input" class="font-bold text-[11px] text-emerald-950 whitespace-nowrap">
                   Nota del examen
                 </label>
-                <p class="text-xs text-slate-500">
-                  Aporte al ramo: <strong id="exam-grade-pts" class="text-emerald-700 tabular-nums">+1,20 pts</strong>
-                </p>
+                <span class="text-[10px] text-slate-500 whitespace-nowrap">
+                  Aporte: <strong id="exam-grade-pts" class="text-emerald-700 tabular-nums">+1,20 pts</strong>
+                </span>
               </div>
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">30%</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">30%</span>
                 <input
                   type="text"
                   inputmode="decimal"
                   id="exam-grade-input"
                   value="4,0"
                   aria-label="Nota del examen"
-                  class="w-20 text-center font-extrabold text-lg tabular-nums py-1.5 px-2 rounded-xl border-2 border-emerald-300 bg-white text-emerald-700 focus:outline-none focus:border-emerald-600"
+                  class="w-14 text-center font-extrabold text-sm tabular-nums py-0.5 px-1 rounded-lg border-2 border-emerald-300 bg-white text-emerald-700 focus:outline-none focus:border-emerald-600"
                 />
               </div>
             </div>
@@ -673,7 +666,7 @@
               aria-label="Deslizador nota del examen"
               class="w-full slider-emerald"
             />
-            <div class="relative h-4 text-[11px] text-slate-400 font-medium tabular-nums">
+            <div class="relative h-3 text-[9px] text-slate-400 font-medium tabular-nums">
               <span class="absolute left-0">1,0</span>
               <span class="absolute left-[50%] -translate-x-1/2">4,0</span>
               <span class="absolute left-[66.6667%] -translate-x-1/2">5,0</span>
@@ -682,38 +675,37 @@
           </div>
 
           <!-- Resultado: Nota Final del Ramo -->
-          <div id="exam-result-card" class="p-4 rounded-xl bg-amber-50 border border-amber-300 space-y-3 transition-colors">
+          <div id="exam-result-card" class="p-2 rounded-xl bg-amber-50 border border-amber-300 space-y-1 transition-colors">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Nota final del ramo</span>
-              <span id="exam-status-badge" class="px-3 py-1 rounded-full text-xs font-extrabold tracking-wide bg-amber-100 text-amber-800">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Nota final del ramo</span>
+              <span id="exam-status-badge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide bg-amber-100 text-amber-800">
                 APROBADO
               </span>
             </div>
-            <div class="flex items-baseline justify-between gap-3">
-              <div>
-                <span id="exam-final-rounded" class="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 tabular-nums">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-baseline gap-2">
+                <span id="exam-final-rounded" class="text-2xl font-extrabold tracking-tight text-slate-900 tabular-nums">
                   4,0
                 </span>
-                <p class="text-[11px] text-slate-500 mt-1">Nota final redondeada a 1 decimal</p>
+                <p class="text-[9px] text-slate-500">Redondeado a 1 dec.</p>
               </div>
-              <div class="text-right bg-white/80 px-3.5 py-2.5 rounded-xl border border-white">
-                <span class="text-[11px] font-semibold uppercase text-slate-400 block">Cálculo exacto</span>
-                <span id="exam-final-exact" class="text-2xl font-extrabold text-slate-800 tabular-nums">4,00</span>
+              <div class="text-right bg-white/80 px-2 py-1 rounded-lg border border-white">
+                <span class="text-[9px] font-semibold uppercase text-slate-400 block leading-tight">Cálculo exacto</span>
+                <span id="exam-final-exact" class="text-sm font-extrabold text-slate-800 tabular-nums leading-tight">4,00</span>
               </div>
             </div>
           </div>
 
           <!-- Nota necesaria en el examen según metas -->
-          <div class="pt-4 border-t border-slate-100 space-y-2">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">¿Qué nota necesito en el examen?</h3>
-            <div class="p-3 rounded-xl bg-white border border-slate-200">
-              <span id="exam-need-pass-label" class="text-[11px] font-semibold text-slate-500 block">
+          <div class="pt-1.5 border-t border-slate-100 space-y-1">
+            <div class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 flex items-center justify-between gap-2">
+              <span id="exam-need-pass-label" class="text-[10px] font-semibold text-slate-500">
                 Para aprobar (4,0)
               </span>
-              <span id="exam-need-pass" class="text-lg font-extrabold text-slate-900 tabular-nums">3,9</span>
+              <span id="exam-need-pass" class="text-sm font-extrabold text-slate-900 tabular-nums">3,9</span>
             </div>
-            <p id="exam-goal-hint" class="text-[11px] text-slate-500 leading-relaxed">
-              La nota final se redondea a 1 decimal: para aprobar solo necesitas 4,0 (basta con 3,95 exacto). Si la nota necesaria supera 7,0, la meta no es alcanzable.
+            <p id="exam-goal-hint" class="text-[9px] text-slate-500 leading-snug">
+              Redondeo a 1 decimal: para aprobar basta con 3,95 exacto.
             </p>
           </div>
         </section>
@@ -1031,8 +1023,8 @@
         // Estado visual según metas
         const diffExempt = finalGrade - state.exemptGrade;
         if (finalGrade >= state.exemptGrade - 0.005) {
-          dom.resultCard.className = 'bg-white rounded-2xl shadow-md border-2 border-emerald-400 p-6 transition-colors duration-300';
-          dom.statusBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold tracking-wide bg-emerald-100 text-emerald-800';
+          dom.resultCard.className = 'bg-white rounded-2xl shadow-md border-2 border-emerald-400 p-3 transition-colors duration-300';
+          dom.statusBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide bg-emerald-100 text-emerald-800';
           dom.statusBadge.textContent = '¡EXIMIDO!';
           dom.progressBarFill.className = 'h-full rounded-full transition-all duration-300 bg-emerald-500';
           dom.diffToExempt.className = 'text-emerald-700 font-bold';
@@ -1041,15 +1033,15 @@
               ? `Superas la eximición por +${formatCL(diffExempt, 2)} pts`
               : `Alcanzas el ${formatCL(state.exemptGrade, 1)} por redondeo`;
         } else if (finalGrade >= state.passGrade - 0.005) {
-          dom.resultCard.className = 'bg-white rounded-2xl shadow-md border-2 border-amber-300 p-6 transition-colors duration-300';
-          dom.statusBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold tracking-wide bg-amber-100 text-amber-800';
+          dom.resultCard.className = 'bg-white rounded-2xl shadow-md border-2 border-amber-300 p-3 transition-colors duration-300';
+          dom.statusBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide bg-amber-100 text-amber-800';
           dom.statusBadge.textContent = 'VA A EXAMEN';
           dom.progressBarFill.className = 'h-full rounded-full transition-all duration-300 bg-amber-500';
           dom.diffToExempt.className = 'text-amber-700 font-bold';
           dom.diffToExempt.textContent = `Faltan ${formatCL(state.exemptGrade - finalGrade, 2)} pts para eximirte`;
         } else {
-          dom.resultCard.className = 'bg-white rounded-2xl shadow-md border-2 border-rose-300 p-6 transition-colors duration-300';
-          dom.statusBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold tracking-wide bg-rose-100 text-rose-800';
+          dom.resultCard.className = 'bg-white rounded-2xl shadow-md border-2 border-rose-300 p-3 transition-colors duration-300';
+          dom.statusBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide bg-rose-100 text-rose-800';
           dom.statusBadge.textContent = `REPROBADO (< ${formatCL(state.passGrade, 1)})`;
           dom.progressBarFill.className = 'h-full rounded-full transition-all duration-300 bg-rose-500';
           dom.diffToExempt.className = 'text-rose-700 font-bold';
@@ -1096,16 +1088,16 @@
         // Estado visual según la nota REDONDEADA a 1 decimal:
         // un 3,95 exacto se muestra como 4,0 y cuenta como aprobado.
         if (examRounded >= state.exemptGrade - 0.005) {
-          dom.examResultCard.className = 'p-4 rounded-xl bg-emerald-50 border border-emerald-300 space-y-3 transition-colors';
-          dom.examStatusBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold tracking-wide bg-emerald-100 text-emerald-800';
+          dom.examResultCard.className = 'p-2 rounded-xl bg-emerald-50 border border-emerald-300 space-y-1 transition-colors';
+          dom.examStatusBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide bg-emerald-100 text-emerald-800';
           dom.examStatusBadge.textContent = 'EXIMIDO';
         } else if (examRounded >= state.passGrade - 0.005) {
-          dom.examResultCard.className = 'p-4 rounded-xl bg-amber-50 border border-amber-300 space-y-3 transition-colors';
-          dom.examStatusBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold tracking-wide bg-amber-100 text-amber-800';
+          dom.examResultCard.className = 'p-2 rounded-xl bg-amber-50 border border-amber-300 space-y-1 transition-colors';
+          dom.examStatusBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide bg-amber-100 text-amber-800';
           dom.examStatusBadge.textContent = 'APROBADO';
         } else {
-          dom.examResultCard.className = 'p-4 rounded-xl bg-rose-50 border border-rose-300 space-y-3 transition-colors';
-          dom.examStatusBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold tracking-wide bg-rose-100 text-rose-800';
+          dom.examResultCard.className = 'p-2 rounded-xl bg-rose-50 border border-rose-300 space-y-1 transition-colors';
+          dom.examStatusBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide bg-rose-100 text-rose-800';
           dom.examStatusBadge.textContent = 'REPROBADO';
         }
 
@@ -1114,13 +1106,12 @@
         setExamGoalText(dom.examNeedPass, state.passGrade, np);
 
         dom.examGoalHint.textContent =
-          `La nota final se redondea a 1 decimal: para aprobar solo necesitas ${formatCL(state.passGrade, 1)} ` +
-          `(basta con ${formatCL(roundTo2(state.passGrade - 0.05), 2)} exacto). ` +
-          'Si la nota necesaria supera 7,0, la meta no es alcanzable.';
+          `Redondeo a 1 decimal: para aprobar basta con ${formatCL(roundTo2(state.passGrade - 0.05), 2)} exacto. ` +
+          'Si supera 7,0, no es alcanzable.';
 
         dom.examNpLinkNote.textContent = examNPLinked
-          ? 'Se actualiza automáticamente con el promedio final redondeado a 1 decimal de la calculadora principal.'
-          : 'NP ingresado manualmente. Presiona "Usar mi promedio actual" para volver a vincularlo.';
+          ? 'Se sincroniza automáticamente'
+          : 'NP manual · usa "Usar promedio actual"';
       }
 
       // Nota final cruda mínima para que, al mostrarse con 2 decimales y
@@ -1136,16 +1127,16 @@
 
         if (neededExam <= 1.0) {
           el.textContent = 'Asegurado';
-          el.className = 'text-lg font-extrabold text-emerald-700 tabular-nums';
+          el.className = 'text-sm font-extrabold text-emerald-700 tabular-nums';
         } else if (neededExam <= 7.0) {
           // Se redondea hacia arriba a 1 decimal (la precisión del deslizador),
           // para que al ingresar esa nota la meta quede realmente cumplida.
           const safeExam = Math.min(7.0, Math.ceil(neededExam * 10 - 1e-9) / 10);
           el.textContent = formatCL(safeExam, 1);
-          el.className = 'text-lg font-extrabold text-slate-900 tabular-nums';
+          el.className = 'text-sm font-extrabold text-slate-900 tabular-nums';
         } else {
           el.textContent = 'Imposible';
-          el.className = 'text-lg font-extrabold text-rose-700 tabular-nums';
+          el.className = 'text-sm font-extrabold text-rose-700 tabular-nums';
         }
       }
 
